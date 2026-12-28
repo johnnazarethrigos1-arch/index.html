@@ -3,372 +3,557 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mooring & Shipboard Safety Accident Prevention</title>
-  <!-- Reveal.js Core CSS & Theme -->
-  <link rel="stylesheet" href="https://jsdelivr.net">
-  <link rel="stylesheet" href="https://jsdelivr.net">
-  <link rel="stylesheet" href="https://jsdelivr.net" id="theme">
+  <title>Mooring & Shipboard Safety — Interactive Training</title>
   <style>
-    :root {
-      --r-background-color: #0b192c;
-      --r-main-color: #f1f5f9;
-      --r-heading-color: #38bdf8;
-      --r-link-color: #f59e0b;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #06101e;
+      color: #f1f5f9;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      /* Built-in Maritime Deck & Mooring Line SVG Background */
+      background-image: 
+        radial-gradient(circle at 80% 20%, rgba(14, 165, 233, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(245, 158, 11, 0.10) 0%, transparent 40%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='1440' height='900' viewBox='0 0 1440 900'%3E%3Cg fill='none' stroke='%231e3a8a' stroke-width='1.5' opacity='0.35'%3E%3Cpath d='M-50 750 Q 400 620 900 710 T 1500 640'/%3E%3Cpath d='M-50 780 Q 420 650 920 740 T 1500 670'/%3E%3Cpath d='M-50 810 Q 440 680 940 770 T 1500 700'/%3E%3Ccircle cx='1220' cy='690' r='45' stroke='%2338bdf8' stroke-width='2'/%3E%3Ccircle cx='1220' cy='690' r='22' stroke='%2338bdf8' stroke-width='1.5'/%3E%3Cline x1='0' y1='830' x2='1440' y2='830' stroke='%2338bdf8' stroke-dasharray='12 8'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
     }
-    .reveal h1, .reveal h2, .reveal h3 { text-transform: none; font-weight: 700; }
-    .reveal h1 { font-size: 2.1em; color: #ffffff; }
-    .reveal h2 { font-size: 1.5em; border-bottom: 2px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 25px; }
-    .reveal h3 { font-size: 1.15em; color: #f59e0b; }
-    .reveal ul, .reveal ol { font-size: 0.85em; line-height: 1.5; }
-    .reveal li { margin-bottom: 12px; }
-    .badge { background: #dc2626; color: white; padding: 4px 12px; border-radius: 6px; font-size: 0.6em; vertical-align: middle; text-transform: uppercase; letter-spacing: 1px; }
-    .badge-safe { background: #059669; }
-    .box { background: rgba(30, 58, 138, 0.35); border-left: 5px solid #38bdf8; padding: 18px 22px; border-radius: 6px; text-align: left; margin-top: 15px; }
-    .box-warn { background: rgba(185, 28, 28, 0.25); border-left: 5px solid #ef4444; }
-    .box-safe { background: rgba(6, 95, 70, 0.3); border-left: 5px solid #10b981; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; text-align: left; }
-    .quiz-btn { display: block; width: 100%; text-align: left; background: #1e293b; color: #f8fafc; border: 1px solid #475569; padding: 14px 18px; margin: 10px 0; border-radius: 6px; font-size: 0.75em; cursor: pointer; transition: 0.2s; }
-    .quiz-btn:hover { background: #334155; border-color: #38bdf8; }
-    .quiz-feedback { margin-top: 15px; font-size: 0.8em; font-weight: bold; }
-    .trainer-tip { position: fixed; bottom: 12px; left: 15px; font-size: 13px; color: #64748b; z-index: 10; font-family: sans-serif; }
+
+    /* Top Topic Flow Bar */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      background: rgba(9, 20, 38, 0.92);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      backdrop-filter: blur(8px);
+      z-index: 20;
+    }
+    .brand { font-weight: 700; font-size: 14px; color: #38bdf8; letter-spacing: 1px; text-transform: uppercase; }
+    .flow-steps { display: flex; gap: 6px; flex-wrap: wrap; }
+    .step-pill {
+      background: rgba(30, 41, 59, 0.8);
+      color: #94a3b8;
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .step-pill:hover { border-color: #38bdf8; color: #f8fafc; }
+    .step-pill.active { background: #0284c7; color: #ffffff; border-color: #38bdf8; box-shadow: 0 0 12px rgba(2, 132, 199, 0.5); }
+
+    /* Main Slide Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 48px;
+      position: relative;
+      overflow-y: auto;
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1120px;
+      animation: fadeSlide 0.35s ease-out;
+    }
+    .slide.active { display: block; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography & Cards */
+    .kicker { color: #f59e0b; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+    h1 { font-size: 42px; line-height: 1.15; margin-bottom: 14px; color: #ffffff; }
+    h2 { font-size: 28px; color: #38bdf8; border-bottom: 2px solid rgba(56, 189, 248, 0.25); padding-bottom: 10px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
+    h3 { font-size: 18px; color: #f59e0b; margin-bottom: 10px; }
+    p.lead { font-size: 17px; color: #cbd5e1; line-height: 1.5; margin-bottom: 20px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 20px; }
+    .card {
+      background: rgba(15, 29, 52, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      padding: 20px;
+      backdrop-filter: blur(6px);
+    }
+    .card-warn { border-left: 5px solid #ef4444; background: rgba(69, 10, 10, 0.35); }
+    .card-safe { border-left: 5px solid #10b981; background: rgba(6, 78, 59, 0.35); }
+    .topic-card {
+      background: rgba(15, 29, 52, 0.9);
+      border: 1px solid #1e3a8a;
+      border-radius: 10px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+      text-align: left;
+    }
+    .topic-card:hover { transform: translateY(-4px); border-color: #38bdf8; }
+    .topic-num { display: inline-block; background: #0284c7; color: white; font-weight: bold; font-size: 12px; padding: 3px 8px; border-radius: 4px; margin-bottom: 8px; }
+
+    ul { padding-left: 20px; line-height: 1.6; font-size: 15px; color: #e2e8f0; }
+    li { margin-bottom: 8px; }
+
+    /* Interactive Case Sub-Tabs inside Slides */
+    .case-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .case-tab {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #475569;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .case-tab.active { background: #f59e0b; color: #0f172a; border-color: #fbbf24; }
+    .case-panel { display: none; }
+    .case-panel.active { display: block; animation: fadeSlide 0.25s ease-out; }
+
+    /* Interactive Diagram Box */
+    .snapback-visual {
+      background: #091526;
+      border: 1px dashed #38bdf8;
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    /* Quiz Styling */
+    .quiz-opt {
+      display: block; width: 100%; text-align: left;
+      background: #1e293b; color: #f8fafc;
+      border: 1px solid #475569; padding: 13px 16px;
+      margin: 8px 0; border-radius: 8px; font-size: 15px; cursor: pointer;
+    }
+    .quiz-opt:hover { border-color: #38bdf8; background: #26354d; }
+    .quiz-opt.correct { background: #064e3b; border-color: #10b981; color: #a7f3d0; }
+    .quiz-opt.wrong { background: #7f1d1d; border-color: #ef4444; color: #fecaca; }
+
+    /* Bottom Trainer Bar & Speaker Notes Drawer */
+    .bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 24px;
+      background: rgba(9, 20, 38, 0.95);
+      border-top: 1px solid rgba(56, 189, 248, 0.25);
+      z-index: 20;
+    }
+    .nav-btns button {
+      background: #1e293b; color: #f8fafc; border: 1px solid #475569;
+      padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; margin-left: 6px;
+    }
+    .nav-btns button:hover { background: #0284c7; border-color: #38bdf8; }
+    .notes-drawer {
+      display: none;
+      background: #0f172a;
+      border-top: 2px solid #f59e0b;
+      padding: 14px 24px;
+      font-size: 14px;
+      color: #fde68a;
+      line-height: 1.5;
+    }
+    .notes-drawer.open { display: block; }
+    .badge { font-size: 12px; background: #dc2626; color: white; padding: 3px 10px; border-radius: 12px; }
   </style>
 </head>
 <body>
-  <div class="trainer-tip">Trainer Controls: Press <strong>S</strong> for Speaker Notes | <strong>Esc</strong> for Slide Overview | <strong>Arrows</strong> to Navigate</div>
 
-  <div class="reveal">
-    <div class="slides">
-
-      <!-- SLIDE 1: TITLE -->
-      <section>
-        <p style="color:#f59e0b; letter-spacing: 2px; font-weight:bold; font-size:0.8em;">MARITIME SAFETY & CASE REVIEW</p>
-        <h1>Mooring & Shipboard Safety Accidents</h1>
-        <h3>Case Studies, Root Causes & Preventive Measures</h3>
-        <div class="box" style="text-align:center; margin-top:35px;">
-          <p style="font-size:0.75em; margin:0;">Use <strong>Right/Left Arrows</strong> for main modules &bull; Use <strong>Down Arrow</strong> to drill into specific case details</p>
-        </div>
-        <aside class="notes">
-          Welcome everyone. Today we are reviewing real-world shipboard safety incidents across 5 key operational areas. Press 'Down' on any module to dive into the specific accident cases, or 'Right' to move to the next module.
-        </aside>
-      </section>
-
-      <!-- SLIDE 2: CONTENTS OVERVIEW -->
-      <section>
-        <h2>Training Module Contents</h2>
-        <div class="box">
-          <ol style="font-size:0.95em; width:100%;">
-            <li class="fragment"><strong>Mooring & Tug Line Accidents</strong> — Snap-back, melted lines, rope guides & protectors</li>
-            <li class="fragment"><strong>Finger & Hand Entrapment</strong> — A/C intake dampers & monorail crane sheaves</li>
-            <li class="fragment"><strong>Burn & Explosive Injuries</strong> — Expired pyrotechnics & line-throwing projectiles</li>
-            <li class="fragment"><strong>Fall Accidents</strong> — Cargo holds, lashing bridges, A-type & pilot ladders</li>
-            <li class="fragment"><strong>Slipping & Bumping Injuries</strong> — Pilot ladder spreaders & wet deck safety ways</li>
-          </ol>
-        </div>
-        <aside class="notes">
-          Walk trainees through the 5 core accident categories. Emphasize that almost every single case in this deck was preventable through proper Toolbox Meetings (TBM), communication, and hazard awareness.
-        </aside>
-      </section>
-
-      <!-- MODULE 1: MOORING ACCIDENTS (VERTICAL STACK) -->
-      <section>
-        <!-- 1.0 Overview -->
-        <section>
-          <h2>1. Mooring & Tug Line Accidents</h2>
-          <p style="font-size:0.85em;">High-tension synthetic lines store immense kinetic energy. Sudden release or equipment failure causes severe or fatal injuries.</p>
-          <div class="grid-2">
-            <div class="box box-warn">
-              <h3>Primary Hazards</h3>
-              <ul>
-                <li>Handling melted/jammed ropes by hand or foot</li>
-                <li>Passing lines to guide posts under residual tension</li>
-                <li>Installing rope protectors without winch lock/communication</li>
-              </ul>
-            </div>
-            <div class="box box-safe">
-              <h3>Core Controls</h3>
-              <ul>
-                <li>Never touch or kick a line under tension</li>
-                <li>Confirm zero tension before guiding lines</li>
-                <li>Install sleeve protectors <em>before</em> mooring operations</li>
-              </ul>
-            </div>
-          </div>
-          <p style="font-size:0.65em; color:#38bdf8; margin-top:20px;">&#9660; Press Down Arrow for Case Breakdown (Cases 1–8)</p>
-          <aside class="notes">
-            Introduce Module 1. Ask the crew: "What is the number one mistake crew members make when a line gets jammed in a chock or on a drum?" (Trying to free it manually). Press Down to review the specific cases.
-          </aside>
-        </section>
-
-        <!-- 1.1 Cases 1 & 6: Manual Handling -->
-        <section>
-          <h2>Mooring Cases: Manual Line Handling <span class="badge">High Risk</span></h2>
-          <div class="grid-2">
-            <div class="box box-warn">
-              <h3>Case 1: Melted Rope in Chock</h3>
-              <ul>
-                <li><strong>Incident:</strong> Steep lead angle (120–130&deg;) caused frictional heat; rope melted and stuck in chock liner.</li>
-                <li><strong>Injury:</strong> C/O tried to free it by hand; line snapped free and caused multiple rib fractures.</li>
-              </ul>
-            </div>
-            <div class="box box-warn">
-              <h3>Case 6: Checking Tension by Foot</h3>
-              <ul>
-                <li><strong>Incident:</strong> C/O placed his foot on a mooring rope to test tension.</li>
-                <li><strong>Injury:</strong> Rope suddenly bounced and struck his foot.</li>
-              </ul>
-            </div>
-          </div>
-          <div class="box box-safe">
-            <strong>Mandatory Rule:</strong> Never touch or step on a line to check or release it. Use the winch to heave/tighten slightly to break melted adhesion safely while standing clear.
-          </div>
-          <aside class="notes">
-            Highlight both cases involving senior officers (Chief Officers). Even experienced officers get injured when taking shortcuts. Emphasize: use mechanical power (the winch), never hands or feet.
-          </aside>
-        </section>
-
-        <!-- 1.2 Cases 2 & 3: Rope Protectors -->
-        <section>
-          <h2>Mooring Cases: Rope Protectors <span class="badge">Fatal Hazard</span></h2>
-          <div class="grid-2">
-            <div class="box">
-              <h3>Case 2: Line Parted During Install</h3>
-              <ul>
-                <li><strong>Incident:</strong> 2/O was fitting a short protector on a tensioned stern line at Nhava Sheva.</li>
-                <li><strong>Cause:</strong> Hidden rope core damage + standing inside the snap-back zone.</li>
-              </ul>
-            </div>
-            <div class="box box-warn">
-              <h3>Case 3: Fatal Overboard Fall</h3>
-              <ul>
-                <li><strong>Incident:</strong> Winch operated abruptly due to poor communication while AB fitted a protector.</li>
-                <li><strong>Result:</strong> AB was pulled into the chock and fell overboard (Fatal).</li>
-              </ul>
-            </div>
-          </div>
-          <div class="box box-safe">
-            <strong>Best Practice:</strong> Fit sleeve-type protectors <em>prior</em> to mooring operations, secure the protector's loop eye to a strong point so it stays stationary while the rope runs through it, and use fixed chock liners/pads where available.
-          </div>
-          <aside class="notes">
-            Walk through the 7-step sleeve protector installation procedure: 1) Pay out rope, 2) Place on webbing pad, 3) Secure Velcro, 4) Leave gap and tie holding line, 5) Let rope run through, 6) Position in chock, 7) Secure loop eye to a strong point.
-          </aside>
-        </section>
-
-        <!-- 1.3 Cases 4 & 5: Guide Posts & Messenger Lines -->
-        <section>
-          <h2>Mooring Cases: Guide Posts & Tug Lines</h2>
-          <div class="grid-2">
-            <div class="box box-warn">
-              <h3>Cases 4 & 5: Guide Post Failure</h3>
-              <ul>
-                <li>Lines were passed onto guide posts before confirming zero tension.</li>
-                <li>Lines snagged on adjacent vessels' ropes; sudden heave bent/snapped the guide post, fatally striking crew.</li>
-              </ul>
-            </div>
-            <div class="box box-warn">
-              <h3>Case 7 & Tug Operations</h3>
-              <ul>
-                <li>Hands caught in chocks/drums while guiding messenger ropes.</li>
-                <li><strong>Rule:</strong> Always use a rope stopper when letting go tug lines, wear proper PPE, and step back immediately if sudden tension occurs.</li>
-              </ul>
-            </div>
-          </div>
-          <aside class="notes">
-            Emphasize Case 5: A messenger/jockey rope got trapped under another ship's mooring line on the shore bollard. The 2/O gave the heave signal without verifying the line was clear in the water, bending the guide post 70mm and causing a fatal strike.
-          </aside>
-        </section>
-      </section>
-
-      <!-- MODULE 2: FINGER & HAND INJURIES -->
-      <section>
-        <h2>2. Finger & Hand Entrapment Accidents</h2>
-        <div class="grid-2">
-          <div class="box">
-            <h3>Case 1: A/C Intake Damper</h3>
-            <ul>
-              <li><strong>Incident:</strong> 3/E loosened damper bolts; negative air suction slammed the heavy cover shut on his fingers.</li>
-              <li><strong>Prevention:</strong> Wear crush-resistant gloves, relocate awkward handles, and post pinch-point warnings.</li>
-            </ul>
-          </div>
-          <div class="box">
-            <h3>Case 2: Monorail Crane Sheave</h3>
-            <ul>
-              <li><strong>Incident:</strong> While transferring E/R gear, No.1 Oiler pushed the crane sheave cover by hand; fingers were pulled between wire and sheave.</li>
-              <li><strong>Prevention:</strong> Use fore-and-aft tag lines (painters) to control load swing—never touch moving blocks—and fit hook guards.</li>
-            </ul>
-          </div>
-        </div>
-        <aside class="notes">
-          Point out the common thread: placing hands on equipment under active suction or load. Always use tag lines on all four sides/directions when hoisting heavy machinery through hatches.
-        </aside>
-      </section>
-
-      <!-- MODULE 3: BURN & EXPLOSIVE INJURIES -->
-      <section>
-        <h2>3. Burn & Pyrotechnic Injuries</h2>
-        <div class="box box-warn">
-          <h3>Case: Expired Line-Throwing Gun Projectile (July 2024)</h3>
-          <ul>
-            <li class="fragment"><strong>Incident:</strong> An expired gunpowder projectile stored in an external shed exploded in a crew member's hand while being carried to the bosun store, causing severe palm lacerations and burns.</li>
-            <li class="fragment"><strong>Root Cause:</strong> Handling degraded pyrotechnics without a pre-task risk assessment or proper containment.</li>
-          </ul>
-        </div>
-        <div class="box box-safe fragment">
-          <h3>Preventive Measures</h3>
-          <ul>
-            <li>Order replacement pyrotechnics <strong>before</strong> expiration dates.</li>
-            <li>Store expired items in a dedicated <strong>steel box in the Safety Equipment (SE) store</strong>—never use them for drills.</li>
-            <li>Land expired pyrotechnics ashore via an authorized supplier/agent at the earliest port.</li>
-          </ul>
-        </div>
-        <aside class="notes">
-          Remind crew that degraded propellant in expired line-throwing appliances becomes shock- and friction-sensitive. Never carry loose expired projectiles by hand.
-        </aside>
-      </section>
-
-      <!-- MODULE 4: FALL ACCIDENTS (VERTICAL STACK) -->
-      <section>
-        <!-- 4.0 Overview -->
-        <section>
-          <h2>4. Fall Accidents Onboard</h2>
-          <p style="font-size:0.85em;">Falls from height—even from 1 to 2 meters—are a leading cause of shipboard fatalities.</p>
-          <div class="box">
-            <ul>
-              <li class="fragment"><strong>Cargo Holds:</strong> Unsupervised entry, poor lighting, and unguarded open hatches.</li>
-              <li class="fragment"><strong>Lashing Bridges:</strong> Walking while looking at checklists with drop bars/safety chains left open.</li>
-              <li class="fragment"><strong>A-Shaped Ladders:</strong> Unlocked spreaders, worn rubber feet, and working from the top two steps.</li>
-              <li class="fragment"><strong>Pilot Ladders / Gangways:</strong> Jumping onto service boats during heavy swell (&ge; 2.0m).</li>
-            </ul>
-          </div>
-          <p style="font-size:0.65em; color:#38bdf8; margin-top:20px;">&#9660; Press Down Arrow for Specific Controls</p>
-          <aside class="notes">
-            Highlight the statistic from the presentation: most fatal ladder falls occur from just 1 to 2 meters because crew underestimate low-height tasks. Press Down for specific controls.
-          </aside>
-        </section>
-
-        <!-- 4.1 Cargo Hold & Lashing Bridge -->
-        <section>
-          <h2>Cargo Hold & Lashing Bridge Controls</h2>
-          <div class="grid-2">
-            <div class="box box-safe">
-              <h3>Cargo Hold Safety</h3>
-              <ul>
-                <li>Verify atmosphere (<strong>O<sub>2</sub> 20.8% &plusmn; 0.2%</strong>, zero toxic gas).</li>
-                <li>Maintain continuous ventilation and fixed/portable lighting.</li>
-                <li>Station a dedicated lookout at the entrance with BA and rescue harness ready.</li>
-              </ul>
-            </div>
-            <div class="box box-safe">
-              <h3>Lashing Bridge Safety</h3>
-              <ul>
-                <li><strong>Eyes on path:</strong> Stop walking before reading reefer checklists.</li>
-                <li>Always close drop bars, safety chains, and hinged access covers immediately after passing.</li>
-                <li>Maintain <strong>3 points of contact</strong> on vertical ladders.</li>
-              </ul>
-            </div>
-          </div>
-          <aside class="notes">
-            Three separate 3rd Engineers fell through open lashing bridge access holes while checking reefer temperatures because they were reading clipboards while walking and previous crew left the drop bars open.
-          </aside>
-        </section>
-
-        <!-- 4.2 A-Frame & Pilot Ladders -->
-        <section>
-          <h2>A-Shaped Ladders & Personnel Transfer</h2>
-          <div class="grid-2">
-            <div class="box">
-              <h3>A-Shaped Ladder Checklist</h3>
-              <ul>
-                <li>Work in pairs (one person holds/stabilizes the base).</li>
-                <li>Verify spreader locking arms and non-slip rubber shoes.</li>
-                <li>Wear chin-strapped helmet; use a safety harness above <strong>2 meters</strong>.</li>
-                <li>Never stand on the top two steps; hoist tools by rope/bag.</li>
-              </ul>
-            </div>
-            <div class="box">
-              <h3>Boat Transfer in Swell</h3>
-              <ul>
-                <li>If wave height is <strong>2m or more</strong>, delay transfer or use a tug.</li>
-                <li><strong>Never jump</strong> onto a rising/falling boat; step across only at the top of the swell.</li>
-                <li>Never carry backpacks while climbing; lower luggage separately by line.</li>
-              </ul>
-            </div>
-          </div>
-          <aside class="notes">
-            In the Ulsan Port case, a 2nd Engineer jumped onto a service boat as the swell dropped in 2.5m waves, fracturing three lumbar vertebrae. Always step onto the boat as it reaches the crest of the swell.
-          </aside>
-        </section>
-      </section>
-
-      <!-- MODULE 5: SLIPPING & BUMPING -->
-      <section>
-        <h2>5. Slipping & Bumping Injuries</h2>
-        <div class="grid-2">
-          <div class="box box-warn">
-            <h3>Pilot Ladder Spreader Strike</h3>
-            <ul>
-              <li><strong>Incident:</strong> When heaving up a pilot ladder by motor, a step caught on the rope guide and suddenly swung the wooden spreader into the 3/O's jaw.</li>
-              <li><strong>Fix:</strong> Paint high-visibility tiger stripes and <em>"WATCH OUT FOR SPREADER"</em> zones; stay outside the 1.8m danger box.</li>
-            </ul>
-          </div>
-          <div class="box box-warn">
-            <h3>Slips on Inclined Pipe Covers</h3>
-            <ul>
-              <li><strong>Incident:</strong> Crew slipped on condensation/sweat on a metal safety-way ramp at night in humid weather, fracturing a wrist.</li>
-              <li><strong>Fix:</strong> Regularly inspect and re-apply <strong>non-slip grit paint</strong> on all inclined walkways and pipe covers.</li>
-            </ul>
-          </div>
-        </div>
-        <aside class="notes">
-          Point out that deck condensation at night in tropical/humid ports turns smooth painted steel into ice. Encourage crew to report worn non-slip surfaces during deck rounds.
-        </aside>
-      </section>
-
-      <!-- SLIDE 6: INTERACTIVE KNOWLEDGE CHECK -->
-      <section>
-        <h2>Knowledge Check <span class="badge badge-safe">Trainee Review</span></h2>
-        <p style="font-size:0.8em;"><strong>Scenario:</strong> During departure, a mooring rope melts and jams inside a chock liner while under tension. What is the correct action?</p>
-        <div style="max-width:800px; margin:0 auto;">
-          <button class="quiz-btn" onclick="checkAnswer(this, false)">A) Have two crew members push the rope free using a wooden lever.</button>
-          <button class="quiz-btn" onclick="checkAnswer(this, false)">B) Step on the inboard part of the line to check if tension has dropped.</button>
-          <button class="quiz-btn" onclick="checkAnswer(this, true)">C) Keep all personnel clear of the snap-back zone and briefly heave/tighten the line with the winch to release the melted section.</button>
-          <button class="quiz-btn" onclick="checkAnswer(this, false)">D) Immediately install a short rope protector over the chock edge.</button>
-          <div id="quiz-result" class="quiz-feedback"></div>
-        </div>
-        <aside class="notes">
-          Ask the trainees to vote on A, B, C, or D before clicking the answer on screen. Discuss why C is the only safe mechanical solution.
-        </aside>
-      </section>
-
+  <!-- TOP INTERACTIVE TOPIC FLOW -->
+  <div class="top-nav">
+    <div class="brand">&#9875; Maritime Safety Training</div>
+    <div class="flow-steps" id="flowNav">
+      <button class="step-pill active" onclick="goToSlide(0)">Start</button>
+      <button class="step-pill" onclick="goToSlide(1)">1. Mooring Lines</button>
+      <button class="step-pill" onclick="goToSlide(2)">2. Hand Pinch</button>
+      <button class="step-pill" onclick="goToSlide(3)">3. Pyrotechnics</button>
+      <button class="step-pill" onclick="goToSlide(4)">4. Falls & Ladders</button>
+      <button class="step-pill" onclick="goToSlide(5)">5. Slips & Spreaders</button>
+      <button class="step-pill" onclick="goToSlide(6)">6. Knowledge Check</button>
     </div>
   </div>
 
-  <!-- Reveal.js Scripts -->
-  <script src="https://jsdelivr.net"></script>
-  <script src="https://jsdelivr.net"></script>
-  <script>
-    Reveal.initialize({
-      hash: true,
-      slideNumber: 'c/t',
-      transition: 'slide',
-      plugins: [ RevealNotes ]
-    });
+  <!-- MAIN PRESENTATION STAGE -->
+  <div class="stage">
 
-    function checkAnswer(btn, isCorrect) {
-      const result = document.getElementById('quiz-result');
-      const buttons = document.querySelectorAll('.quiz-btn');
-      buttons.forEach(b => b.style.borderColor = '#475569');
-      if (isCorrect) {
-        btn.style.borderColor = '#10b981';
-        btn.style.background = '#064e3b';
-        result.style.color = '#34d399';
-        result.textContent = 'Correct! Always stand clear and use the winch to safely break melted rope adhesion.';
-      } else {
-        btn.style.borderColor = '#ef4444';
-        btn.style.background = '#7f1d1d';
-        result.style.color = '#f87171';
-        result.textContent = 'Incorrect. Never approach, step on, or manually pry a jammed line under tension.';
+    <!-- SLIDE 0: TITLE & INTERACTIVE ROADMAP -->
+    <div class="slide active" data-notes="Welcome everyone. Click any of the 5 topic cards below to jump straight to a section, or use the Next button / Right Arrow to walk through the complete safety flow in order.">
+      <div class="kicker">Shipboard Case Review &amp; Familiarization</div>
+      <h1>Mooring &amp; Shipboard Safety Accidents</h1>
+      <p class="lead">Interactive review of real-world maritime incidents, root causes, and mandatory preventive controls. Click any module below to begin:</p>
+      
+      <div class="grid-5">
+        <div class="topic-card" onclick="goToSlide(1)">
+          <span class="topic-num">MODULE 01</span>
+          <h3>Mooring &amp; Tug Lines</h3>
+          <p style="font-size:13px; color:#94a3b8;">Melted ropes, snap-back zones, protectors &amp; guide posts.</p>
+        </div>
+        <div class="topic-card" onclick="goToSlide(2)">
+          <span class="topic-num">MODULE 02</span>
+          <h3>Finger &amp; Hand Pinch</h3>
+          <p style="font-size:13px; color:#94a3b8;">A/C intake suction dampers &amp; monorail crane sheaves.</p>
+        </div>
+        <div class="topic-card" onclick="goToSlide(3)">
+          <span class="topic-num">MODULE 03</span>
+          <h3>Burn &amp; Explosives</h3>
+          <p style="font-size:13px; color:#94a3b8;">Handling &amp; storage of expired line-throwing projectiles.</p>
+        </div>
+        <div class="topic-card" onclick="goToSlide(4)">
+          <span class="topic-num">MODULE 04</span>
+          <h3>Fall Accidents</h3>
+          <p style="font-size:13px; color:#94a3b8;">Cargo holds, lashing bridges, A-ladders &amp; pilot transfers.</p>
+        </div>
+        <div class="topic-card" onclick="goToSlide(5)">
+          <span class="topic-num">MODULE 05</span>
+          <h3>Slips &amp; Spreaders</h3>
+          <p style="font-size:13px; color:#94a3b8;">Pilot ladder spreader strikes &amp; humid deck ramps.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 1: MODULE 1 - MOORING LINES -->
+    <div class="slide" data-notes="Ask trainees: What happens when a synthetic line is bent at 120–130 degrees through a chock under load? Click through the 3 Case Tabs to reveal each real incident.">
+      <h2><span>1. Mooring &amp; Tug Line Accidents</span> <span class="badge">Critical Snap-Back Risk</span></h2>
+      <div class="case-tabs">
+        <button class="case-tab active" onclick="switchTab(this, 'm1-c1')">Case A: Melted &amp; Jammed Rope</button>
+        <button class="case-tab" onclick="switchTab(this, 'm1-c2')">Case B: Rope Protectors</button>
+        <button class="case-tab" onclick="switchTab(this, 'm1-c3')">Case C: Guide Posts &amp; Tug Lines</button>
+      </div>
+
+      <div id="m1-c1" class="case-panel active">
+        <div class="grid-2">
+          <div class="card card-warn">
+            <h3>What Happened (Cases 1 &amp; 6)</h3>
+            <ul>
+              <li><strong>Melted Line in Chock:</strong> Steep 120–130&deg; lead angle generated frictional heat, melting the rope onto the chock liner.</li>
+              <li><strong>Manual Release Injury:</strong> C/O tried to pull it free by hand; stored tension snapped the line, fracturing multiple ribs.</li>
+              <li><strong>Foot Check Injury:</strong> C/O stepped on a line to test tension; the line bounced violently and struck his foot.</li>
+            </ul>
+          </div>
+          <div class="card card-safe">
+            <h3>Preventive Controls</h3>
+            <ul>
+              <li><strong>Zero Physical Contact:</strong> Never touch, pry, or step on a tensioned mooring line.</li>
+              <li><strong>Use Mechanical Power:</strong> Clear all crew from the snap-back zone and briefly heave/tighten with the winch to break melted adhesion.</li>
+              <li><strong>Chock Inspection:</strong> Check chock liners for rough rust or scoring before arrival/departure.</li>
+            </ul>
+            <div class="snapback-visual">
+              <svg width="100%" height="70" viewBox="0 0 400 70">
+                <rect x="10" y="25" width="40" height="20" rx="4" fill="#38bdf8"/>
+                <text x="30" y="60" fill="#94a3b8" font-size="10" text-anchor="middle">Winch</text>
+                <polygon points="50,35 340,10 340,60" fill="rgba(239,68,68,0.25)" stroke="#ef4444" stroke-dasharray="4"/>
+                <line x1="50" y1="35" x2="340" y2="35" stroke="#f59e0b" stroke-width="3"/>
+                <text x="195" y="24" fill="#fca5a5" font-size="11" font-weight="bold" text-anchor="middle">DANGER: SNAP-BACK CONE</text>
+                <circle cx="350" cy="35" r="10" fill="#64748b"/>
+                <text x="350" y="60" fill="#94a3b8" font-size="10" text-anchor="middle">Chock</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="m1-c2" class="case-panel">
+        <div class="grid-2">
+          <div class="card card-warn">
+            <h3>What Happened (Cases 2 &amp; 3)</h3>
+            <ul>
+              <li><strong>Line Parted During Install:</strong> 2/O was fitting a short protector on a tensioned stern line when hidden core damage caused it to part.</li>
+              <li><strong>Fatal Overboard Pull:</strong> Due to miscommunication, the winch heaved unexpectedly while an AB was fitting a protector, pulling him into the chock and overboard.</li>
+            </ul>
+          </div>
+          <div class="card card-safe">
+            <h3>7-Step Safe Protector Procedure</h3>
+            <ul>
+              <li>Install sleeve protectors <strong>before</strong> mooring tension is applied.</li>
+              <li>Wrap webbing pad around rope, fasten Velcro, and leave a gap to tie a temporary holding line.</li>
+              <li>Pay out rope through the sleeve until positioned inside the chock, then secure the protector's loop eye to a deck strong point.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div id="m1-c3" class="case-panel">
+        <div class="grid-2">
+          <div class="card card-warn">
+            <h3>What Happened (Cases 4, 5 &amp; 7)</h3>
+            <ul>
+              <li><strong>Guide Post Failure:</strong> Crew placed lines onto guide posts before confirming zero tension; lines snagged on another ship's ropes, bending the post 70mm and fatally striking crew.</li>
+              <li><strong>Messenger Pinch:</strong> Crew hands caught between rope and chock/drum while guiding messenger lines.</li>
+            </ul>
+          </div>
+          <div class="card card-safe">
+            <h3>Preventive Controls</h3>
+            <ul>
+              <li>Confirm line is completely slack in the water and clear of adjacent vessels before heaving.</li>
+              <li>Use a <strong>rope stopper</strong> when letting go tug lines, wear proper gloves, and step back immediately on sudden tension.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: MODULE 2 - FINGER & HAND ENTRAPMENT -->
+    <div class="slide" data-notes="Emphasize pinch points: negative air pressure on A/C dampers acts like a spring trap, and wire sheaves pull hands in faster than human reaction time.">
+      <h2><span>2. Finger &amp; Hand Entrapment Accidents</span></h2>
+      <div class="grid-2">
+        <div class="card card-warn">
+          <h3>Case 1: A/C Intake Damper Suction</h3>
+          <ul>
+            <li><strong>Incident:</strong> 3/E loosened damper bolts; negative air suction slammed the heavy metal cover shut on his fingers.</li>
+            <li><strong>Control:</strong> Shut down fans/isolate suction first, wear impact gloves, and install proper grip handles away from frame edges.</li>
+          </ul>
+        </div>
+        <div class="card card-warn">
+          <h3>Case 2: Monorail Crane Sheave</h3>
+          <ul>
+            <li><strong>Incident:</strong> No.1 Oiler pushed a swinging crane block by hand during E/R transfer; fingers were drawn between the wire and sheave.</li>
+            <li><strong>Control:</strong> Never touch moving blocks or wires—use <strong>tag lines (painters)</strong> to control load swing and ensure sheave guards are fitted.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: MODULE 3 - BURN & EXPLOSIVE INJURIES -->
+    <div class="slide" data-notes="Highlight the July 2024 case: expired pyrotechnics become unstable. Never carry loose expired projectiles in your hands or store them in general sheds.">
+      <h2><span>3. Burn &amp; Pyrotechnic Injuries</span> <span class="badge">Explosive Hazard</span></h2>
+      <div class="grid-2">
+        <div class="card card-warn">
+          <h3>July 2024 Incident: Line-Throwing Projectile</h3>
+          <ul>
+            <li><strong>What Happened:</strong> An expired gunpowder projectile stored in an external shed detonated in a crew member's hand while being carried to the bosun store.</li>
+            <li><strong>Result:</strong> Severe palm lacerations and thermal burns requiring urgent medical evacuation.</li>
+            <li><strong>Root Cause:</strong> Chemical degradation of expired propellant + lack of pre-task risk assessment.</li>
+          </ul>
+        </div>
+        <div class="card card-safe">
+          <h3>Mandatory Pyrotechnic Controls</h3>
+          <ul>
+            <li>Track expiry dates and order replacements <strong>prior</strong> to expiration.</li>
+            <li>Segregate expired items in a dedicated <strong>steel box inside the Safety Equipment (SE) store</strong>.</li>
+            <li><strong>Never</strong> use expired rockets or flares for onboard drills.</li>
+            <li>Land expired pyrotechnics ashore via an authorized supplier at the next port.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: MODULE 4 - FALL ACCIDENTS -->
+    <div class="slide" data-notes="Click through the 3 tabs: Cargo Holds, Lashing Bridges, and Ladders/Boat Transfers. Point out that 3 separate 3/Es fell on lashing bridges simply because they walked while reading clipboards.">
+      <h2><span>4. Fall Accidents Onboard</span></h2>
+      <div class="case-tabs">
+        <button class="case-tab active" onclick="switchTab(this, 'm4-c1')">Cargo Holds</button>
+        <button class="case-tab" onclick="switchTab(this, 'm4-c2')">Lashing Bridges</button>
+        <button class="case-tab" onclick="switchTab(this, 'm4-c3')">A-Ladders &amp; Pilot Transfers</button>
+      </div>
+
+      <div id="m4-c1" class="case-panel active">
+        <div class="grid-2">
+          <div class="card card-warn">
+            <h3>Cargo Hold Hazards</h3>
+            <ul>
+              <li>Unsupervised entry into dark holds without prior atmosphere testing.</li>
+              <li>Unguarded open access hatches and tween-deck edges.</li>
+            </ul>
+          </div>
+          <div class="card card-safe">
+            <h3>Cargo Hold Controls</h3>
+            <ul>
+              <li>Verify gas readings (<strong>O<sub>2</sub> 20.8% &plusmn; 0.2%</strong>) and maintain continuous ventilation.</li>
+              <li>Set up portable lighting and safety barriers around open hatches.</li>
+              <li>Post a dedicated entrance lookout with BA and rescue harness ready.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div id="m4-c2" class="case-panel">
+        <div class="grid-2">
+          <div class="card card-warn">
+            <h3>Lashing Bridge Incidents</h3>
+            <ul>
+              <li>Three 3rd Engineers fell through open lashing bridge access holes while checking reefer containers.</li>
+              <li><strong>Causes:</strong> Reading checklists while walking + previous crew left drop bars and safety chains unlatched.</li>
+            </ul>
+          </div>
+          <div class="card card-safe">
+            <h3>Lashing Bridge Controls</h3>
+            <ul>
+              <li><strong>Stop Walking to Read:</strong> Keep eyes 100% on your walking path when moving across bridges.</li>
+              <li>Immediately close drop bars, safety chains, and hatch covers after passing.</li>
+              <li>Maintain <strong>3 points of contact</strong> on all vertical ladders.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div id="m4-c3" class="case-panel">
+        <div class="grid-2">
+          <div class="card card-safe">
+            <h3>A-Shaped Ladders</h3>
+            <ul>
+              <li>Always work in pairs (one person holds/stabilizes the base).</li>
+              <li>Lock spreader arms, check rubber feet, and never stand on the top 2 steps.</li>
+              <li>Wear chin-strapped helmet; use fall-arrest harness above <strong>2 meters</strong>.</li>
+            </ul>
+          </div>
+          <div class="card card-safe">
+            <h3>Service Boat / Pilot Transfer</h3>
+            <ul>
+              <li>Cancel or use a tug if swell is <strong>2.0 meters or higher</strong>.</li>
+              <li><strong>Never jump</strong> onto a dropping boat—step across only at the top of the wave crest.</li>
+              <li>Lower bags separately by line; never climb with a backpack.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: MODULE 5 - SLIPPING & BUMPING -->
+    <div class="slide" data-notes="Remind crew about the 1.8m danger box around pilot ladder spreaders and night-time deck condensation on inclined pipe covers.">
+      <h2><span>5. Slipping &amp; Bumping Injuries</span></h2>
+      <div class="grid-2">
+        <div class="card card-warn">
+          <h3>Pilot Ladder Spreader Strike</h3>
+          <ul>
+            <li><strong>Incident:</strong> While heaving up a pilot ladder by motor, a step snagged on the guide and swung the wooden spreader into the 3/O's jaw.</li>
+            <li><strong>Prevention:</strong> Paint high-visibility tiger stripes and <em>"WATCH OUT FOR SPREADER"</em> markings; keep clear of the <strong>1.8m</strong> swing radius.</li>
+          </ul>
+        </div>
+        <div class="card card-warn">
+          <h3>Slips on Inclined Pipe Covers</h3>
+          <ul>
+            <li><strong>Incident:</strong> Crew member slipped on humid night condensation on an inclined steel safety-way ramp, fracturing a wrist.</li>
+            <li><strong>Prevention:</strong> Inspect and re-apply <strong>non-slip grit paint</strong> on all inclined ramps and pipe crossings during routine deck maintenance.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: INTERACTIVE SCENARIO QUIZ -->
+    <div class="slide" data-notes="Walk through each scenario question with your trainees. Click an option to reveal the instant safety explanation.">
+      <h2><span>6. Interactive Safety Knowledge Check</span> <span id="quizScore" style="font-size:15px; color:#10b981;">Score: 0 / 3</span></h2>
+      
+      <div class="case-tabs">
+        <button class="case-tab active" onclick="switchTab(this, 'q1')">Question 1 (Mooring)</button>
+        <button class="case-tab" onclick="switchTab(this, 'q2')">Question 2 (Pyrotechnics)</button>
+        <button class="case-tab" onclick="switchTab(this, 'q3')">Question 3 (Lashing Bridge)</button>
+      </div>
+
+      <div id="q1" class="case-panel active card">
+        <h3>Scenario 1: A mooring line melts and jams in a chock liner during departure. What should you do?</h3>
+        <button class="quiz-opt" onclick="answerQuiz(this, false, 'q1-fb')">A) Pry it free with a wooden lever while standing beside the chock.</button>
+        <button class="quiz-opt" onclick="answerQuiz(this, true, 'q1-fb')">B) Clear everyone from the snap-back zone and briefly heave/tighten with the winch to break adhesion.</button>
+        <button class="quiz-opt" onclick="answerQuiz(this, false, 'q1-fb')">C) Step on the rope to test how much tension remains.</button>
+        <p id="q1-fb" style="margin-top:10px; font-weight:bold;"></p>
+      </div>
+
+      <div id="q2" class="case-panel card">
+        <h3>Scenario 2: You find expired line-throwing gun projectiles during a safety inspection. What is the required action?</h3>
+        <button class="quiz-opt" onclick="answerQuiz(this, false, 'q2-fb')">A) Use them during the next abandon-ship drill so they don't go to waste.</button>
+        <button class="quiz-opt" onclick="answerQuiz(this, false, 'q2-fb')">B) Carry them loose to the bosun store for general storage.</button>
+        <button class="quiz-opt" onclick="answerQuiz(this, true, 'q2-fb')">C) Lock them in a dedicated steel box in the SE store and arrange shore disposal via an authorized agent.</button>
+        <p id="q2-fb" style="margin-top:10px; font-weight:bold;"></p>
+      </div>
+
+      <div id="q3" class="case-panel card">
+        <h3>Scenario 3: You are monitoring reefer containers on a lashing bridge at night. What prevents fall accidents?</h3>
+        <button class="quiz-opt" onclick="answerQuiz(this, true, 'q3-fb')">A) Stop walking before reading your checklist, and close all drop bars/safety chains immediately after passing.</button>
+        <button class="quiz-opt" onclick="answerQuiz(this, false, 'q3-fb')">B) Leave drop bars open until the entire round is finished to save time.</button>
+        <button class="quiz-opt" onclick="answerQuiz(this, false, 'q3-fb')">C) Walk backwards while holding a flashlight on the reefer display.</button>
+        <p id="q3-fb" style="margin-top:10px; font-weight:bold;"></p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TRAINER SPEAKER NOTES DRAWER (Press 'S' or Click Button) -->
+  <div id="notesDrawer" class="notes-drawer">
+    <strong>&#127908; TRAINER SPEAKER NOTES:</strong> <span id="notesText"></span>
+  </div>
+
+  <!-- BOTTOM TRAINER CONTROLS -->
+  <div class="bottom-bar">
+    <div style="font-size:13px; color:#94a3b8;">
+      Slide <strong id="slideCounter" style="color:#f8fafc;">1 / 7</strong> &bull; Press <strong>S</strong> for Trainer Notes &bull; <strong>Left/Right Arrows</strong> to Navigate
+    </div>
+    <div class="nav-btns">
+      <button onclick="toggleNotes()">&#128221; Trainer Notes (S)</button>
+      <button onclick="prevSlide()">&#8592; Previous</button>
+      <button onclick="nextSlide()" style="background:#0284c7; border-color:#38bdf8;">Next &#8594;</button>
+    </div>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    let score = 0;
+    const answered = {};
+    const slides = document.querySelectorAll('.slide');
+    const pills = document.querySelectorAll('.step-pill');
+
+    function updateUI() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+      pills.forEach((p, i) => p.classList.toggle('active', i === currentSlide));
+      document.getElementById('slideCounter').textContent = `${currentSlide + 1} / ${slides.length}`;
+      document.getElementById('notesText').textContent = slides[currentSlide].getAttribute('data-notes') || '';
+    }
+
+    function goToSlide(index) {
+      if (index >= 0 && index < slides.length) {
+        currentSlide = index;
+        updateUI();
       }
     }
+    function nextSlide() { goToSlide(currentSlide + 1); }
+    function prevSlide() { goToSlide(currentSlide - 1); }
+
+    function switchTab(btn, panelId) {
+      const parent = btn.closest('.slide');
+      parent.querySelectorAll('.case-tab').forEach(t => t.classList.remove('active'));
+      parent.querySelectorAll('.case-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(panelId).classList.add('active');
+    }
+
+    function toggleNotes() {
+      document.getElementById('notesDrawer').classList.toggle('open');
+    }
+
+    function answerQuiz(btn, isCorrect, fbId) {
+      const panel = btn.closest('.case-panel');
+      const fb = document.getElementById(fbId);
+      panel.querySelectorAll('.quiz-opt').forEach(b => b.classList.remove('correct', 'wrong'));
+      if (isCorrect) {
+        btn.classList.add('correct');
+        fb.style.color = '#34d399';
+        fb.textContent = 'Correct! Well done.';
+        if (!answered[fbId]) { answered[fbId] = true; score++; document.getElementById('quizScore').textContent = `Score: ${score} / 3`; }
+      } else {
+        btn.classList.add('wrong');
+        fb.style.color = '#f87171';
+        fb.textContent = 'Incorrect — review the safety rule and try again.';
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+      if (e.key.toLowerCase() === 's') toggleNotes();
+    });
+
+    updateUI();
   </script>
 </body>
 </html>
